@@ -36,3 +36,10 @@ Raw material for the retrospective in the README.
 - The loop ran twice: 8 problems, then 4, then 1. Real catches: "commercially available models" when the source compared only two units, and a 2023 savings figure presented as current.
 - The only open problem was a missing citation on the opening sentence. The fact-checker found such sentences in every round, also in text it had passed before, and it already knew the source. Code now adds these markers itself when the quote is verified.
 - The stricter source rule has a price: the post relies on few studies and reads drier than run 2.
+
+**Run 4, heat pumps (2026-12-19).** Approved by a human and published: about $1.94, just under 8 minutes plus 58 minutes waiting for approval, 1,211 words. 5 independent sources, 43 verified facts. Trace 01a28ff1-88c4-761c-b57d-504504dd1cc4.
+
+- Fact-check: 4 problems, then none. Final check: 2, then 2.
+- **The editor undid corrections.** The writer had added "May 2023" to the savings figure and "effective January 1, 2023" to the ENERGY STAR requirements. The editor removed both, and the final check flagged both. The editor prompt protects numbers, names and certainty, but does not mention dates.
+- Open when approved: the ENERGY STAR sentence (no date, only a hint to check the current requirements) and 11 words too many.
+- First real use of the approval step. The run and the approval are in one trace.

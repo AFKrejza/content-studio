@@ -165,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
         print(f"Run {run_id}")
         traced = traceable(name="content-studio", client=client,
-                           metadata={"session_id": run_id},
+                           metadata={"thread_id": run_id},
                            process_inputs=lambda i: {"run_id": i["run_id"],
                                                      "topic": (i["start"] or {}).get("topic")},
                            process_outputs=lambda o: {k: (o or {}).get(k) for k in

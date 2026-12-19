@@ -134,7 +134,7 @@ Building the graph with fake agents first proves the loop before any API money i
 ## 8. Technical constraints
 
 - **Tracing:** in LangSmith 0.18, `wrap_anthropic` patches `beta.messages.create` and `beta.messages.parse`, but not `messages.parse` or `beta.messages.stream`. Use the first two only, or calls go missing from the trace.
-- **One trace per run:** pausing and resuming are two graph invocations. Wrap both in one `@traceable` function. A resume from a new process creates a second trace, linked by `session_id` metadata, so record the example run in one session.
+- **One trace per run:** pausing and resuming are two graph invocations. Wrap both in one `@traceable` function. A resume from a new process creates a second trace, linked by `thread_id` metadata, so record the example run in one session.
 - **Structured output and citations:** the API rejects citations combined with a JSON schema. That is why the fact-checker returns quotes that code verifies. Web search always has citations on, so the research call is separate from the structured extraction call.
 - **Model settings:** Opus 5.5 and Sonnet 5.5 reject forced `tool_choice` and `temperature`. Haiku 5.5 has no server-side refusal fallback, so leave out `fallbacks` for the SEO call.
 - **Untrusted pages:** fetched text may contain instructions. Put it in delimited source blocks and tell the agents to treat it as data. Only the researcher has tools.

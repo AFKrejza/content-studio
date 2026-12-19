@@ -86,7 +86,7 @@ python -m pytest -q            # no keys needed
 python scripts\smoke.py        # one small real call to check the keys
 ```
 
-For traces, set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` in `.env`. Traces contain the complete prompts and fetched pages.
+For traces, set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` and the endpoint of your LangSmith region in `.env`. The other LangSmith settings say which agent or project receives the traces. Traces contain the complete prompts and fetched pages.
 
 ## Usage
 
@@ -105,7 +105,7 @@ At the approval step you can approve, reject, ask for changes with a comment (tw
 
 ## Observability
 
-Each session is one LangSmith trace named `content-studio`. It contains every graph node, with the Claude calls nested inside: prompts, answers, thinking summaries and token usage. A run that is resumed later adds a second trace with the same `session_id`.
+Each session is one LangSmith trace named `content-studio`. It contains every graph node, with the Claude calls nested inside: prompts, answers, thinking summaries and token usage. A run that is resumed later adds a second trace with the same `thread_id`.
 
 ## Example run
 

@@ -124,7 +124,7 @@ python scripts/smoke.py
 python -m studio "How well do heat pumps work in cold climates?" --audience "homeowners" --words 900-1200
 ```
 
-Our full runs cost $2 to $5 and took 8 to 20 minutes. Progress is printed after every step. At the end, the program shows the path of a preview file and asks for approval: `a` approves, `r` asks for a change, `d` rejects, `q` decides later. Approved posts are saved in `output/`, rejected ones in `output/drafts/`.
+The full runs so far cost $2 to $5 and took 8 to 20 minutes. Progress is printed after every step. At the end, the program shows the path of a preview file and asks for approval: `a` approves, `r` asks for a change, `d` rejects, `q` decides later. Approved posts are saved in `output/`, rejected ones in `output/drafts/`.
 
 | Flag | Meaning |
 |---|---|

@@ -117,7 +117,7 @@ python -m studio "How well do heat pumps work in cold climates?" --audience "hom
 ```
 
 - **Post:** [examples/how-well-heat-pumps-work-cold-climates.md](examples/how-well-heat-pumps-work-cold-climates.md)
-- **Trace:** [outline of every step](examples/how-well-heat-pumps-work-cold-climates-trace.md), LangSmith trace `01a29031-009b-748d-a151-798f0538bba1`
+- **Trace:** [public LangSmith trace](https://aws.smith.langchain.com/public/123c74e1-4943-439e-b331-26fa6c17faac/r) with all prompts and answers, or the [outline of every step](examples/how-well-heat-pumps-work-cold-climates-trace.md)
 
 The researcher kept 6 sources and 51 verified facts. The human asked for one revision and then approved the post, which has 1,142 words. The agents worked for 16 minutes and cost about $3.80 at list prices. The revision accounts for 6 minutes and $1.34 of that.
 

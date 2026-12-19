@@ -1,6 +1,6 @@
 # Trace outline: how-well-heat-pumps-work-cold-climates
 
-Exported from LangSmith. Trace `01a29031-009b-748d-a151-798f0538bba1`, run `20261219-222420-e0b0`, 2026-12-19, code version `d5cbb36`.
+Exported from LangSmith. [Trace](https://aws.smith.langchain.com/public/123c74e1-4943-439e-b331-26fa6c17faac/r) `01a29031-009b-748d-a151-798f0538bba1`, run `20261219-222420-e0b0`, 2026-12-19, code version `d5cbb36`.
 
 Each `ChatAnthropic` line is one Claude call. Start times are UTC. Input tokens include cached ones. LangGraph's routing steps are left out. There are three `LangGraph` blocks: up to the first approval step, the revision the human asked for, and the final approval.
 

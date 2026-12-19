@@ -116,48 +116,53 @@ Each session is one LangSmith trace named `content-studio`. It contains every gr
 python -m studio "How well do heat pumps work in cold climates?" --audience "homeowners" --words 900-1200
 ```
 
-- **Post:** [examples/heat-pumps-cold-climates.md](examples/heat-pumps-cold-climates.md)
-- **Trace:** [outline of every step](examples/heat-pumps-cold-climates-trace.md), LangSmith trace `01a28ff1-88c4-761c-b57d-504504dd1cc4`
+- **Post:** [examples/how-well-heat-pumps-work-cold-climates.md](examples/how-well-heat-pumps-work-cold-climates.md)
+- **Trace:** [outline of every step](examples/how-well-heat-pumps-work-cold-climates-trace.md), LangSmith trace `01a29031-009b-748d-a151-798f0538bba1`
 
-The researcher kept 5 sources and 43 verified facts. The run took just under 8 minutes, plus the wait for approval, and cost about $1.94 at list prices:
+The researcher kept 6 sources and 51 verified facts. The human asked for one revision and then approved the post, which has 1,142 words. The agents worked for 16 minutes and cost about $3.80 at list prices. The revision accounts for 6 minutes and $1.34 of that.
 
 | Agent | Calls | Input tokens (cached) | Output tokens | Cost |
 |---|---|---|---|---|
-| Researcher | 7 | 293,326 (167,258) | 7,598 | $0.44 |
-| Outliner | 1 | 7,038 (0) | 2,625 | $0.08 |
-| Writer | 9 | 263,076 (204,104) | 3,498 | $0.19 |
-| Fact-checker, incl. final check | 4 | 115,072 (79,932) | 41,011 | $1.00 |
-| Editor | 2 | 18,362 (0) | 7,743 | $0.23 |
-| SEO | 1 | 3,273 (0) | 1,180 | under $0.01 |
+| Researcher | 7 | 292,191 (168,273) | 8,417 | $0.44 |
+| Outliner | 2 | 16,788 (0) | 3,286 | $0.13 |
+| Writer | 18 | 692,468 (549,648) | 9,060 | $0.47 |
+| Fact-checker, incl. final check | 9 | 338,054 (283,872) | 98,663 | $2.28 |
+| Editor | 4 | 41,947 (0) | 15,669 | $0.48 |
+| SEO | 3 | 9,968 (0) | 2,170 | under $0.01 |
 
 **What the loops did**
 
-1. The fact-checker found 4 problems in the first draft and sent it back. One was a savings figure of $500 per year, stated as current although the source is from May 2023.
-2. The writer revised the three sections concerned, and the second check was clean.
-3. The editor then removed the dates the writer had just added. The final check caught this and sent the post back to the editor.
-4. The editor restored the date of the savings figure, but only softened the sentence on ENERGY STAR testing.
+| Step | Problems found | What happened |
+|---|---|---|
+| Fact-check, first draft | 2 | Back to the writer. The draft presented two reports on the same Oxford study as two separate analyses |
+| Fact-check, revision 1 | 4 | Back to the writer |
+| Fact-check, revision 2 | 0 | On to the editor |
+| Final check | 3 | Back to the editor, which had brought back the "another analysis" mistake and made the post 126 words longer |
+| Final check, second pass | 1 | 1,206 words, 6 over the limit |
+| **Human** | – | **Revise:** shorten the section on field tests to get the post under 1,200 words |
+| Fact-check | 2 | Back to the writer. One claim left out that it only applies to very cold regions |
+| Fact-check, revision 1 | 0 | On to the editor |
+| Final check | 1 | Back to the editor, which had removed the date "as of April 2024" |
+| Final check, second pass | 1 | The date is back, but the editor added a definition without a source |
+| **Human** | – | **Approve** |
 
-**Approved with two known problems.** The limit of two editing passes was reached, so both were listed at the approval step, and the human approved the post with them:
-
-- The sentence on ENERGY STAR testing is still marked as outdated, because it does not say that the requirements date from January 2023. The post tells readers to check the current ones.
-- The post has 1,211 words, 11 over the limit.
-
-With `--auto`, this post would have been saved as a draft.
+**Approved with one known problem.** The post explains the efficiency measure COP as "how many units of heat you get for each unit of electricity". The explanation is correct, but none of the sources contains it, so it was still flagged when the human approved the post.
 
 ## Retrospective
 
-Four full runs were started, all on the same topic. The first stopped when the API credit ran out.
+Five full runs were started, all on the same topic. The first stopped when the API credit ran out.
 
-| Run | Result | Words | Time | Cost |
+| Run | Result | Words | Working time | Cost |
 |---|---|---|---|---|
 | 1 | Stopped during the second fact-check | – | – | $1.03 |
 | 2 | Draft, 2 open problems | 1,398 | 20.5 min | $4.66 |
 | 3 | Draft, 1 open problem | 1,169 | 9.5 min | $2.52 |
 | 4 | Approved, 2 open problems | 1,211 | 8 min | $1.94 |
+| 5 | Revised once, then approved, 1 open problem | 1,142 | 16 min | $3.80 |
 
 **What worked**
 
-- **Checking again after editing.** In run 4 the editor undid two corrections while polishing. Without the final check, nobody would have been told.
+- **Checking again after editing.** In runs 4 and 5 the editor undid corrections while polishing, mostly dates the writer had just added. Without the final check, nobody would have been told.
 - **Letting code check the checker.** The fact-checker has to support its verdict with a quote, and code looks that quote up in the source. In a separate test with three planted false claims it found all three, without false alarms.
 - **Building the graph with fake agents first.** Every route and loop limit was tested before the first paid call.
 
@@ -165,13 +170,14 @@ Four full runs were started, all on the same topic. The first stopped when the A
 
 - **Too few facts.** In run 1 a single extraction call for all pages returned one fact, and the writer filled the gaps from general knowledge. There is now one call per source and a minimum number of facts.
 - **Supported is not the same as true.** In run 2 an old government page backed a tax credit that had apparently ended. Sources now carry their date, and the fact-checker can mark a claim as outdated.
-- **Expensive checking.** The fact-checker caused $3.27 of the $4.66 in run 2. It now runs at medium effort and rechecks only changed sections. In the planted-error test, medium effort missed one subtle overstatement that high effort had found.
+- **Expensive checking.** The fact-checker caused $3.27 of the $4.66 in run 2. It now runs at medium effort and rechecks only changed sections. It is still the largest cost, and in the planted-error test medium effort missed one subtle overstatement that high effort had found.
 
 **What is still weak**
 
-- The editor's prompt protects numbers and degrees of certainty, but does not mention dates. That is the first thing to change.
-- The length limit is checked after editing, so a late correction can push the post over it again.
-- The quality of the post depends on what the researcher finds. Run 4 used only 5 sources and cites a news summary of the Oxford study, not the paper itself.
+- **The editor changes too much.** It rewrites the whole post, so it can undo corrections or add new problems, even in its last pass. Its prompt should protect dates, and it should only touch the sections with problems on the second pass.
+- **Human comments are not targeted.** A comment goes to every section. In run 5 the human wanted one section shortened. The post did get under the limit, but that section ended up at 224 words instead of 221, and the others were rewritten too.
+- **Independent sources can share one origin.** In run 5, two of the six sources report on the same Oxford study. The fact-checker noticed, but the researcher counts them as two.
+- **The SEO description is not fact-checked.** In run 5 it says backup heat is "usually needed only below about -10°C", while the source only says that it may be necessary there.
 - All improvements were made on one topic. Other topics are untested.
 
 More detail is in [NOTES.md](NOTES.md).

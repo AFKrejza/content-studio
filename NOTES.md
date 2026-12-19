@@ -43,3 +43,11 @@ Raw material for the retrospective in the README.
 - **The editor undid corrections.** The writer had added "May 2023" to the savings figure and "effective January 1, 2023" to the ENERGY STAR requirements. The editor removed both, and the final check flagged both. The editor prompt protects numbers, names and certainty, but does not mention dates.
 - Open when approved: the ENERGY STAR sentence (no date, only a hint to check the current requirements) and 11 words too many.
 - First real use of the approval step. The run and the approval are in one trace.
+
+**Run 5, heat pumps (2026-12-19).** Revised once by a human, then approved and published: about $3.80 ($2.47 up to the first approval step, $1.34 for the revision), 16 minutes of work, 1,142 words. 6 independent sources, 51 verified facts. Same code as run 4. Trace 01a29031-009b-748d-a151-798f0538bba1.
+
+- Before the revision: fact-check 2, 4, 0 problems; final check 3, then 1 (1,206 words). After it: fact-check 2, 0; final check 1, 1.
+- **The editor undid corrections again**, before and after the revision. Both times it removed "as of April 2024". It also wrote "another analysis" again after the writer had removed it, and its first pass took the post from 1,168 to 1,294 words.
+- The last open problem (a definition of COP without a source) was added by the editor in its final pass, when no retry was left.
+- The comment asked for a shorter section on field tests. The writer cut it from 221 to 206 words, the editor brought it to 224. The limit was met because other sections got shorter.
+- The meta description overstates the source on backup heat. Nothing checks the SEO text.

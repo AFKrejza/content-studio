@@ -1,5 +1,7 @@
 # Content Studio: implementation plan
 
+*Written before building and kept for reference. The [README](README.md) describes the result, including what was not done as planned (for example, only one topic was tried).*
+
 A LangGraph pipeline that turns one topic prompt into a cited Markdown blog post. Six Claude agents share one state, the fact-checker can send the draft back to the writer, and a human approves before publishing.
 
 ## 1. Decisions
@@ -7,7 +9,7 @@ A LangGraph pipeline that turns one topic prompt into a cited Markdown blog post
 | Question | Choice | Why |
 |---|---|---|
 | Orchestration | LangGraph (Python) | The loop, shared state, checkpointing and human approval are all built in. It is testable in pytest and diffable in git, unlike an n8n export. |
-| Model calls | `anthropic` SDK inside plain node functions | Reuses the wrapper from `../third/agent/llm.py`. No need for `langchain-anthropic`. |
+| Model calls | `anthropic` SDK inside plain node functions | Full control over tools, caching and refusals. No need for `langchain-anthropic`. |
 | Sources | Claude's `web_search` + `web_fetch` server tools | No extra search API key. Fetch returns readable page text. |
 | Tracing | LangSmith | LangGraph nodes are traced through environment variables; `wrap_anthropic` adds prompts and token usage. Runs can be shared by link. |
 | Structured results | Pydantic schemas via `client.beta.messages.parse` | Every agent except the writer returns validated data. |
@@ -120,7 +122,7 @@ README.md  requirements.txt  .env.example  .gitignore
 | # | Step | Done when |
 |---|---|---|
 | 1 | `git init`, venv, requirements, config, state, schemas | Package imports; `.env` is ignored by git |
-| 2 | `llm.py`: adapt the old wrapper, add `parse`, `pause_turn`, refusal handling, LangSmith | Tests pass against a mock transport; one real call appears in LangSmith with token counts |
+| 2 | `llm.py`: text calls, `parse`, `pause_turn`, refusal handling, LangSmith | Tests pass against a mock transport; one real call appears in LangSmith with token counts |
 | 3 | Graph with fake agents, loops, checkpointer, gate | Tests cover: clean pass, one revision, limit reached, final-check retry, approve / revise / reject, resume from a new process |
 | 4 | `checks.py` and `publish.py` | Unit tests pass, including a fabricated quote and an unknown source id |
 | 5 | Researcher | A real topic yields at least 5 sources with readable text |
@@ -156,9 +158,3 @@ Building the graph with fake agents first proves the loop before any API money i
 | README: diagram, models per role, retrospective | Step 9. Keep `NOTES.md` while building as material for the retrospective |
 
 If the fact-checker finds nothing to fix in the example run, add a second trace made with `--seed-error` and label it as a demonstration.
-
-## 10. Needed from you
-
-1. A LangSmith account and API key.
-2. `ANTHROPIC_API_KEY` in `four/.env` (the one from `third` works).
-3. The example topic. Default: "How well do heat pumps work in cold climates?", for homeowners, 900–1200 words. It has plenty of public sources and concrete numbers to check.

@@ -51,3 +51,4 @@ Raw material for the retrospective in the README.
 - The last open problem (a definition of COP without a source) was added by the editor in its final pass, when no retry was left.
 - The comment asked for a shorter section on field tests. The writer cut it from 221 to 206 words, the editor brought it to 224. The limit was met because other sections got shorter.
 - The meta description overstates the source on backup heat. Nothing checks the SEO text.
+- Found afterwards: the energy.gov source is offline. `web_fetch` returned a cached copy dated 2024-04-25. An archived copy from 2024-05-03 contains all seven quotes used from it. Nothing in the pipeline tests whether a source is still online.

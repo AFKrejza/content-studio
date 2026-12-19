@@ -9,7 +9,7 @@ Six Claude agents work on one shared state. The fact-checker sends the draft bac
 ```mermaid
 flowchart TD
     T([topic + brief]) --> R[Researcher]
-    R -->|under 3 usable sources| X([stop])
+    R -->|too few sources or facts| X([stop])
     R -->|sources + facts| O[Outliner]
     O -->|outline| W[Writer]
     W -->|draft| F[Fact-checker]
@@ -78,24 +78,53 @@ The loops are limited, so a run always ends. If problems are left, they are list
 
 ## Setup
 
-Requires Python 3.11 or later (tested on 3.14, Windows).
+You do not need to run anything to see a result: there is a complete [example run](#example-run) with post and trace. The tests run without any keys. Only new posts need an Anthropic API key with credit.
+
+Requires Python 3.12 or later (tested on 3.12 and 3.14, Windows). Run everything from the root of this repository.
+
+**1. Install**
+
+Windows (PowerShell):
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-copy .env.example .env         # then fill in the keys
-python -m pytest -q            # no keys needed
-python scripts\smoke.py        # one small real call to check the keys
+copy .env.example .env
 ```
 
-For traces, set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` and the endpoint of your LangSmith region in `.env`. The other LangSmith settings say which agent or project receives the traces. Traces contain the complete prompts and fetched pages.
+If PowerShell refuses to run the activation script, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first. It only applies to the current window.
+
+macOS or Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+**2. Run the tests** (no keys, no cost)
+
+```
+python -m pytest -q
+```
+
+**3. Add the key.** Open `.env` and fill in `ANTHROPIC_API_KEY`. Then check it with one small call, which costs well under a cent:
+
+```
+python scripts/smoke.py
+```
+
+**4. Tracing (optional).** Set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` and the endpoint of your LangSmith region in `.env`, then run the smoke test again. It reports whether LangSmith accepted the trace. Traces contain the complete prompts and fetched pages.
 
 ## Usage
 
-```powershell
+```
 python -m studio "How well do heat pumps work in cold climates?" --audience "homeowners" --words 900-1200
 ```
+
+Our full runs cost $2 to $5 and took 8 to 20 minutes. Progress is printed after every step. At the end, the program shows the path of a preview file and asks for approval: `a` approves, `r` asks for a change, `d` rejects, `q` decides later. Approved posts are saved in `output/`, rejected ones in `output/drafts/`.
 
 | Flag | Meaning |
 |---|---|
@@ -104,7 +133,7 @@ python -m studio "How well do heat pumps work in cold climates?" --audience "hom
 | `--resume RUN_ID` | Approve a waiting run later, or continue one that failed |
 | `--seed-error` | Demonstration: puts a false claim into the first draft, to show the revision loop |
 
-At the approval step you can approve, reject, ask for changes with a comment (twice at most) or decide later. Every run ends with a table of tokens and estimated cost per agent.
+Changes can be requested twice per run; each round costs about $1 to $1.50. If a run stops, for example because of a missing key, it prints the `--resume` command that continues it. Every run ends with a table of tokens and estimated cost per agent.
 
 ## Observability
 
@@ -156,6 +185,8 @@ End of the trace, from the requested revision to publishing. The human's comment
 
 **Approved with one known problem.** The post explains the efficiency measure COP as "how many units of heat you get for each unit of electricity". The explanation is correct, but none of the sources contains it, so it was still flagged when the human approved the post.
 
+**One source is no longer online.** Source 3, the energy.gov page, returns "Page not found". The API's fetch tool served a cached copy from April 2024, which is why the post shows that date. All seven quotes used from it appear in this [archived copy from May 2024](https://web.archive.org/web/20240503161128/https://www.energy.gov/energysaver/air-source-heat-pumps). The post is shown as it was approved, with the original link.
+
 ## Retrospective
 
 Five full runs were started, all on the same topic. The first stopped when the API credit ran out.
@@ -186,6 +217,7 @@ Five full runs were started, all on the same topic. The first stopped when the A
 - **Human comments are not targeted.** A comment goes to every section. In run 5 the human wanted one section shortened. The post did get under the limit, but that section ended up at 224 words instead of 221, and the others were rewritten too.
 - **Independent sources can share one origin.** In run 5, two of the six sources report on the same Oxford study. The fact-checker noticed, but the researcher counts them as two.
 - **The SEO description is not fact-checked.** In run 5 it says backup heat is "usually needed only below about -10°C", while the source only says that it may be necessary there.
+- **Source links are not tested.** The pipeline checks quotes against the fetched text, which can be an old cached copy. It should test each link and treat an old copy as a warning sign.
 - All improvements were made on one topic. Other topics are untested.
 
 More detail is in [NOTES.md](NOTES.md).
@@ -198,6 +230,6 @@ studio/    __main__.py (command line) · graph.py (nodes, loops, approval) · ag
            state.py · schemas.py · config.py (models, limits)
 prompts/   one file per agent, plus the researcher's fact extraction
 tests/     the real graph with fake agents, the real agents with a mock API
-scripts/   smoke.py
+scripts/   smoke.py (checks the keys)
 examples/  an approved post, with the outline and screenshots of its trace
 ```

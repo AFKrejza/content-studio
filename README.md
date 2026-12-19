@@ -80,7 +80,7 @@ The loops are limited, so a run always ends. If problems are left, they are list
 
 You do not need to run anything to see a result: there is a complete [example run](#example-run) with post and trace. The tests run without any keys. Only new posts need an Anthropic API key with credit.
 
-Requires Python 3.12 or later (tested on 3.12 and 3.14, Windows). Run everything from the root of this repository.
+Requires Python 3.12 or later (tested with 3.12 and 3.14 on Windows and 3.12 on Ubuntu). Run everything from the root of this repository.
 
 **1. Install**
 

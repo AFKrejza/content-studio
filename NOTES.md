@@ -12,4 +12,9 @@ Raw material for the retrospective in the README.
 
 ## From real runs
 
-(nothing yet)
+**Run 1, heat pumps (2026-12-19).** Stopped during the second fact-check because the API credit ran out. $1.03 up to that point, no trace.
+
+- The fact extraction returned 1 fact although the prompt asked for 15 to 30. Everything after it suffered: the outline had 3 claims, and the writer filled the gaps from general knowledge.
+- The fact-checker caught that: 12 problems in the first draft, 8 missing citations and 4 unsupported claims.
+- Changes: one extraction call per source, a minimum of 8 verified facts before the expensive steps start, and clearer rules for the writer and fact-checker on definitions and everyday knowledge.
+- Fetched pages start with a metadata header. It is now removed.

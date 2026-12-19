@@ -34,7 +34,7 @@ def test_research_builds_the_corpus_from_fetched_pages():
              "encrypted_content": "x", "page_age": None}]},
         {"type": "web_search_tool_result", "tool_use_id": "t",
          "content": {"type": "web_search_tool_result_error", "error_code": "unavailable"}},
-        fetched("https://a.org"),
+        fetched("https://a.org", "---\nmeta-csrf: x\n---\n" + PAGE),
         fetched("https://a.org"),                       # duplicate
         fetched("https://pdf.org", media="pdf"),
         fetched("https://empty.org", "Accept cookies"),
@@ -43,12 +43,13 @@ def test_research_builds_the_corpus_from_fetched_pages():
         fetched("https://b.org", title=None),
         fetched("https://c.org/x", title=None),
         text("Done."))
-    facts = {"facts": [{"statement": "s", "source_id": "S1", "quote": "q"}]}
-    llm, sent = make_llm(turn, response(text(json.dumps(facts))))
+    facts = {"facts": [{"statement": "s", "source_id": "wrong", "quote": "q"}]}
+    llm, sent = make_llm(turn, *[response(text(json.dumps(facts)))] * 3)
     corpus, got = ClaudeAgents(llm).research(initial_state("Heat pumps", BRIEF))
     assert [(s["id"], s["url"], s["title"]) for s in corpus] == [
         ("S1", "https://a.org", "Page"), ("S2", "https://b.org", "From search"), ("S3", "https://c.org/x", "c.org")]
-    assert got == facts["facts"]
+    assert corpus[0]["text"] == PAGE.strip()  # page metadata is removed
+    assert [f["source_id"] for f in got] == ["S1", "S2", "S3"]  # one call per source
     assert [t["name"] for t in sent[0]["tools"]] == ["web_search", "web_fetch"]
     assert "Heat pumps" in sent[0]["messages"][0]["content"][0]["text"]
     assert "tools" not in sent[1]  # whoever reads whole pages has no tools

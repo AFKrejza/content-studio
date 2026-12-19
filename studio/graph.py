@@ -45,7 +45,7 @@ def build_graph(agents: Agents, checkpointer=None, output_dir: Path = config.OUT
     def researcher(state: StudioState) -> dict:
         corpus, facts = agents.research(state)
         facts = checks.valid_facts(facts, corpus)
-        enough = len(corpus) >= config.MIN_SOURCES and facts
+        enough = len(corpus) >= config.MIN_SOURCES and len(facts) >= config.MIN_FACTS
         return {"corpus": corpus, "facts": facts,
                 "status": "running" if enough else "not_enough_sources"}
 

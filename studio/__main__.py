@@ -150,7 +150,8 @@ def main(argv: list[str] | None = None) -> int:
 
     conn = sqlite3.connect(config.CHECKPOINT_DB, check_same_thread=False)
     tracing = tracing_is_enabled()
-    client = Client() if tracing else None
+    trace_errors: list[Exception] = []
+    client = Client(tracing_error_callback=trace_errors.append) if tracing else None
     hint = f"Continue with: python -m studio --resume {run_id}"
     try:
         graph = build_graph(ClaudeAgents(), SqliteSaver(conn), config.OUTPUT_DIR)
@@ -180,6 +181,8 @@ def main(argv: list[str] | None = None) -> int:
         conn.close()
         if client:
             client.flush()
+        if trace_errors:
+            print(f"\nWARNING: LangSmith did not accept the trace: {trace_errors[0]}", file=sys.stderr)
 
     print_cost(state["usage"])
     status = state["status"]

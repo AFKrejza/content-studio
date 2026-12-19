@@ -4,7 +4,7 @@ Go through the post sentence by sentence and return one entry for every factual 
 
 - Every sentence with a marker such as [S2] needs at least one entry.
 - Factual statements without a marker need one too: numbers, dates, events, causes, comparisons, and statements about what exists or how something works. Leave `source_ids` empty for them.
-- Skip advice, opinions, questions, transitions, and conclusions that follow directly from cited statements next to them.
+- Skip advice, opinions, questions, transitions, everyday knowledge that no reader would question ("an oil boiler burns fuel"), and conclusions that follow directly from cited statements next to them.
 - If a sentence makes several claims, return an entry for each, with the sources cited for that claim.
 
 Verdicts:

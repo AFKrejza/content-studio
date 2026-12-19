@@ -14,7 +14,8 @@ from langsmith import Client, traceable  # noqa: E402
 from studio.llm import ClaudeLLM, LLMError, block, cost_usd  # noqa: E402
 from studio.schemas import SeoData  # noqa: E402
 
-client = Client()
+trace_errors: list[Exception] = []
+client = Client(tracing_error_callback=trace_errors.append)
 
 
 @traceable(name="smoke-test", client=client)
@@ -34,6 +35,8 @@ if __name__ == "__main__":
     print(f"cost: ${cost_usd(usage):.5f}  usage: {usage}")
     if os.environ.get("LANGSMITH_TRACING", "").lower() == "true":
         client.flush()
+        if trace_errors:
+            sys.exit(f"Claude works, but LangSmith did not accept the trace: {trace_errors[0]}")
         print("Trace sent: look for 'smoke-test' in your LangSmith project.")
     else:
         print("Tracing is off (LANGSMITH_TRACING is not true).")

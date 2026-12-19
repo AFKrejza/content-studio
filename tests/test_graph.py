@@ -20,8 +20,9 @@ class FakeAgents:
     """Writes two sections. Section 2 contains the false claim for the first `bad_drafts`
     drafts, and the editor puts it back in for the first `bad_edits` edits."""
 
-    def __init__(self, bad_drafts=0, bad_edits=0, sources=3):
-        self.bad_drafts, self.bad_edits, self.sources = bad_drafts, bad_edits, sources
+    def __init__(self, bad_drafts=0, bad_edits=0, sources=3, facts=8):
+        self.bad_drafts, self.bad_edits = bad_drafts, bad_edits
+        self.sources, self.facts = sources, facts
         self.calls: list[str] = []
         self.seen_problems: list[list[str]] = []
 
@@ -30,7 +31,7 @@ class FakeAgents:
         corpus = [{"id": f"S{n}", "url": f"https://x.org/{n}", "title": f"Source {n}",
                    "retrieved_at": "2026-12-01", "text": "Efficiency falls as it gets colder."}
                   for n in range(1, self.sources + 1)]
-        return corpus, [{"statement": "falls", "source_id": "S1", "quote": "Efficiency falls as it gets colder"}]
+        return corpus, [{"statement": "falls", "source_id": "S1", "quote": "Efficiency falls as it gets colder"}] * self.facts
 
     def outline(self, state, problems):
         self.calls.append("outline")
@@ -131,8 +132,9 @@ def test_auto_mode_never_publishes_open_problems(tmp_path):
     assert not list(tmp_path.glob("*.md"))
 
 
-def test_stops_without_enough_sources(tmp_path):
-    agents = FakeAgents(sources=2)
+@pytest.mark.parametrize("too_few", [{"sources": 2}, {"facts": 7}])
+def test_stops_without_enough_sources_or_facts(tmp_path, too_few):
+    agents = FakeAgents(**too_few)
     _, state = run(agents, tmp_path)
     assert state["status"] == "not_enough_sources" and agents.calls == ["research"]
 

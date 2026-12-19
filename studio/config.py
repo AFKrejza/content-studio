@@ -16,6 +16,7 @@ OUTPUT_DIR = ROOT / "output"
 CHECKPOINT_DB = ROOT / ".runs" / "checkpoints.sqlite"
 
 MIN_SOURCES = 3
+MIN_FACTS = 8            # with fewer, the writer would have to fill the gaps itself
 MAX_REVISIONS = 2        # automatic writer revisions per cycle
 MAX_EDITS = 2            # editor passes per cycle: the edit and one retry
 MAX_HUMAN_REVISIONS = 2  # times a human can send the post back

@@ -28,7 +28,7 @@ def test_one_session_is_one_trace(studio, monkeypatch):  # noqa: F811
     client = Client(api_url="http://localhost:1", api_key="x", session=session,
                     auto_batch_tracing=False, info={})
     monkeypatch.setattr(cli, "tracing_is_enabled", lambda: True)
-    monkeypatch.setattr(cli, "Client", lambda: client)
+    monkeypatch.setattr(cli, "Client", lambda **_: client)
     with tracing_context(enabled=True, client=client):
         code, output = studio("topic", "--words", "5-40", agents=CallingAgents(), answers=["a"])
     assert code == 0, output

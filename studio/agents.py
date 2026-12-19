@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from datetime import date, datetime, timezone
 from functools import cache
 from urllib.parse import urlparse
@@ -14,6 +15,7 @@ from .llm import ClaudeLLM, block
 from .schemas import EditedPost, FactCheckReport, FactList, Outline, SeoData
 from .state import Problem, Section, Source, StudioState
 
+PAGE_METADATA = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 MIN_SOURCE_CHARS = 500  # less than this is a cookie banner or an error page
 
 WEB_TOOLS = [
@@ -39,9 +41,13 @@ class ClaudeAgents:
         corpus = corpus_from(blocks)
         if len(corpus) < config.MIN_SOURCES:
             return corpus, []
-        result = self.llm.parse("researcher", prompt("fact_extractor"),
-                                [block(sources_text(corpus)), block(brief_text(state))], FactList)
-        return corpus, [f.model_dump() for f in result.facts]
+        # One call per source: asked about all sources at once, the model stopped after one fact.
+        facts = []
+        for source in corpus:
+            result = self.llm.parse("researcher", prompt("fact_extractor"),
+                                    [block(sources_text([source])), block(brief_text(state))], FactList)
+            facts += [{**f.model_dump(), "source_id": source["id"]} for f in result.facts]
+        return corpus, facts
 
     def outline(self, state: StudioState, problems: list[str]) -> dict:
         text = f"{brief_text(state)}\n\n{facts_text(state)}"
@@ -100,14 +106,16 @@ def corpus_from(blocks: list) -> list[Source]:
         if b.type != "web_fetch_tool_result" or b.content.type != "web_fetch_result":
             continue
         page, source = b.content, b.content.content.source
-        if (source.type != "text" or len(source.data.strip()) < MIN_SOURCE_CHARS
-                or any(s["url"] == page.url for s in corpus)):
+        if source.type != "text" or any(s["url"] == page.url for s in corpus):
+            continue
+        body = PAGE_METADATA.sub("", source.data).strip()
+        if len(body) < MIN_SOURCE_CHARS:
             continue
         corpus.append({
             "id": f"S{len(corpus) + 1}", "url": page.url,
             "title": page.content.title or titles.get(page.url) or urlparse(page.url).netloc,
             "retrieved_at": page.retrieved_at or datetime.now(timezone.utc).isoformat(),
-            "text": source.data})
+            "text": body})
     return corpus
 
 

@@ -19,6 +19,11 @@ def _link_text(text: str) -> str:
     return " ".join(text.split()).replace("[", "\\[").replace("]", "\\]")
 
 
+def _dates(source: Source) -> str:
+    published = f"published {source['published']}, " if source["published"] else ""
+    return f"{published}retrieved {source['retrieved_at'][:10]}"
+
+
 def render_post(sections: list[Section], seo: dict, corpus: list[Source], today: date) -> str:
     body = "\n\n".join((f"## {s['heading']}\n\n" if s["heading"] else "") + s["markdown"].strip()
                        for s in sections)
@@ -36,7 +41,7 @@ def render_post(sections: list[Section], seo: dict, corpus: list[Source], today:
             "date": today.isoformat(), "tags": seo["tags"], "keywords": seo["keywords"]}
     front = "\n".join(f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in meta.items())
     refs = "\n".join(f"{number[i]}. [{_link_text(sources[i]['title'] or sources[i]['url'])}]"
-                     f"({_url(sources[i]['url'])}) (retrieved {sources[i]['retrieved_at'][:10]})"
+                     f"({_url(sources[i]['url'])}) ({_dates(sources[i])})"
                      for i in used)
     post = f"---\n{front}\n---\n\n# {seo['title']}\n\n{MARKER.sub(link, body)}\n"
     return post + (f"\n## Sources\n\n{refs}\n" if refs else "")

@@ -121,3 +121,10 @@ def test_seo_limits():
     assert len(fixed["meta_description"]) == 155
     assert fixed["slug"] == "warmepumpen-kalte"
     assert checks.normalise_slug("../..") == "post"
+
+
+def test_commercial_sources_are_dropped_only_if_enough_others_remain():
+    corpus = [{"id": "S1", "kind": "commercial"}, {"id": "S2", "kind": "independent"},
+              {"id": "S3", "kind": "independent"}]
+    assert [s["id"] for s in checks.preferred_sources(corpus, 2)] == ["S2", "S3"]
+    assert checks.preferred_sources(corpus, 3) == corpus

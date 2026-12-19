@@ -46,7 +46,7 @@ def test_text_request():
     assert llm.text("fact_checker", "SYSTEM", [block("corpus", cache=True), block("draft")]) == "Hello"
     body = sent[0]
     assert (body["model"], body["system"]) == ("claude-opus-5-5", "SYSTEM")
-    assert body["output_config"] == {"effort": "high"}
+    assert body["output_config"] == {"effort": "medium"}
     assert body["fallbacks"] == "default" and FALLBACK_BETA in body["_beta"]
     assert "tool_choice" not in body and "temperature" not in body
     corpus, draft = body["messages"][0]["content"]

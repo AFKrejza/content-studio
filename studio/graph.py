@@ -44,6 +44,7 @@ def build_graph(agents: Agents, checkpointer=None, output_dir: Path = config.OUT
 
     def researcher(state: StudioState) -> dict:
         corpus, facts = agents.research(state)
+        corpus = checks.preferred_sources(corpus, config.MIN_INDEPENDENT)
         facts = checks.valid_facts(facts, corpus)
         enough = len(corpus) >= config.MIN_SOURCES and len(facts) >= config.MIN_FACTS
         return {"corpus": corpus, "facts": facts,
@@ -73,15 +74,38 @@ def build_graph(agents: Agents, checkpointer=None, output_dir: Path = config.OUT
                 continue
             text = agents.write_section(state, section, draft,
                                         current["markdown"] if current else None, mine)
+            if not current:
+                text = shorten(state, section, draft, text)
             draft.append({"id": section["id"], "markdown": text,
                           "heading": current["heading"] if current else section["heading"]})
         return {"draft": draft, "revision": state["revision"] + (1 if old else 0)}
 
+    def shorten(state: StudioState, section: dict, previous: list[Section], text: str) -> str:
+        """One more attempt if a new section is much longer than planned."""
+        words = checks.word_count([{"id": "", "heading": "", "markdown": text}])
+        if words <= section["target_words"] * config.SECTION_TOLERANCE:
+            return text
+        problem: Problem = {"stage": "writer", "round": 0, "section_id": section["id"], "kind": "length",
+                            "claim": "", "detail": f"The section has {words} words; its target is "
+                                                   f"{section['target_words']}.",
+                            "suggestion": "Keep the most useful facts and cut the rest."}
+        return agents.write_section(state, section, previous, text, [problem])
+
+    def check(state: StudioState, sections: list[Section]) -> dict:
+        """Check the sections that changed since the last check; keep the other verdicts."""
+        known = state.get("checked", [])
+        changed = [s for s in sections if s not in known]
+        same = {s["id"] for s in sections if s in known}
+        claims = [c for c in state.get("claims", []) if c["section_id"] in same]
+        if changed:
+            claims += [c for c in agents.check_facts(state, changed) if c["section_id"] not in same]
+        return {"checked": sections, "claims": claims}
+
     def fact_checker(state: StudioState) -> dict:
-        claims = agents.check_facts(state, state["draft"])
-        problems = checks.fact_problems(state["draft"], claims, state["corpus"],
+        result = check(state, state["draft"])
+        problems = checks.fact_problems(state["draft"], result["claims"], state["corpus"],
                                         "fact_checker", state["revision"])
-        return {"open_problems": problems, "review_notes": problems}
+        return {**result, "open_problems": problems, "review_notes": problems}
 
     def editor(state: StudioState) -> dict:
         base = state["edited"] if state["edit_round"] else state["draft"]
@@ -92,12 +116,12 @@ def build_graph(agents: Agents, checkpointer=None, output_dir: Path = config.OUT
         return {"edited": edited, "edit_round": state["edit_round"] + 1}
 
     def final_check(state: StudioState) -> dict:
-        claims = agents.check_facts(state, state["edited"])
-        problems = checks.fact_problems(state["edited"], claims, state["corpus"],
+        result = check(state, state["edited"])
+        problems = checks.fact_problems(state["edited"], result["claims"], state["corpus"],
                                         "final_check", state["edit_round"])
         problems += checks.edit_problems(state["draft"], state["edited"], state["brief"],
                                          state["edit_round"])
-        return {"open_problems": problems, "review_notes": problems}
+        return {**result, "open_problems": problems, "review_notes": problems}
 
     def seo(state: StudioState) -> dict:
         data = agents.seo(state, [])

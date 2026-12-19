@@ -16,7 +16,9 @@ OUTPUT_DIR = ROOT / "output"
 CHECKPOINT_DB = ROOT / ".runs" / "checkpoints.sqlite"
 
 MIN_SOURCES = 3
+MIN_INDEPENDENT = 4      # with this many independent sources, commercial ones are dropped
 MIN_FACTS = 8            # with fewer, the writer would have to fill the gaps itself
+SECTION_TOLERANCE = 1.2  # a first draft longer than this times its target is shortened once
 MAX_REVISIONS = 2        # automatic writer revisions per cycle
 MAX_EDITS = 2            # editor passes per cycle: the edit and one retry
 MAX_HUMAN_REVISIONS = 2  # times a human can send the post back
@@ -35,7 +37,7 @@ _DEFAULTS = {
     "researcher": AgentModel("claude-sonnet-5-5", "medium"),
     "outliner": AgentModel("claude-opus-5-5", "medium"),
     "writer": AgentModel("claude-sonnet-5-5", "medium"),
-    "fact_checker": AgentModel("claude-opus-5-5", "high"),
+    "fact_checker": AgentModel("claude-opus-5-5", "medium"),
     "editor": AgentModel("claude-opus-5-5", "medium"),
     "seo": AgentModel("claude-haiku-5-5", "low"),
 }

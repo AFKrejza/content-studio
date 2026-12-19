@@ -24,12 +24,14 @@ class FakeAgents:
         self.bad_drafts, self.bad_edits = bad_drafts, bad_edits
         self.sources, self.facts = sources, facts
         self.calls: list[str] = []
+        self.checked: list[list[str]] = []
         self.seen_problems: list[list[str]] = []
 
     def research(self, state):
         self.calls.append("research")
         corpus = [{"id": f"S{n}", "url": f"https://x.org/{n}", "title": f"Source {n}",
-                   "retrieved_at": "2026-12-01", "text": "Efficiency falls as it gets colder."}
+                   "retrieved_at": "2026-12-01",
+                   "published": "", "kind": "independent", "text": "Efficiency falls as it gets colder."}
                   for n in range(1, self.sources + 1)]
         return corpus, [{"statement": "falls", "source_id": "S1", "quote": "Efficiency falls as it gets colder"}] * self.facts
 
@@ -48,6 +50,7 @@ class FakeAgents:
 
     def check_facts(self, state, sections):
         self.calls.append("check")
+        self.checked.append([s["id"] for s in sections])
         return [{"section_id": s["id"], "sentence": s["markdown"], "claim": s["markdown"],
                  "source_ids": ["S1"], "suggestion": "",
                  "verdict": "contradicted" if "rises" in s["markdown"] else "supported",
@@ -87,7 +90,7 @@ def test_clean_run_is_published(tmp_path):
     _, state = run(agents, tmp_path)
     # The outline cites a source that does not exist, so it is requested twice.
     assert agents.calls == ["research", "outline", "outline", "write sec1", "write sec2", "check",
-                            "edit", "check", "seo"]
+                            "edit", "seo"]  # the edit changed nothing, so it is not checked again
     assert (state["status"], state["revision"], state["review_notes"]) == ("published", 0, [])
     path = Path(state["output_path"])
     assert path == tmp_path / "cold-weather.md"
@@ -103,6 +106,7 @@ def test_fact_checker_sends_the_post_back_to_the_writer(tmp_path):
     # Only the section with the problem is rewritten, and the writer is told what is wrong.
     assert agents.calls[3:8] == ["write sec1", "write sec2", "check", "write sec2", "check"]
     assert agents.seen_problems == [[], [], ["contradicted"]]
+    assert agents.checked[:2] == [["sec1", "sec2"], ["sec2"]]  # unchanged text is not checked again
     assert (state["status"], state["revision"], state["open_problems"]) == ("published", 1, [])
     assert [(n["stage"], n["section_id"]) for n in state["review_notes"]] == [("fact_checker", "sec2")]
 
@@ -186,3 +190,27 @@ def test_approval_after_a_restart(tmp_path, caplog):
         state = resume(build_graph(fresh, saver, out), "approve")
     assert state["status"] == "published" and fresh.calls == []
     assert "unregistered type" not in caplog.text
+
+
+def test_unchanged_sections_keep_their_problems(tmp_path):
+    """Skipping the check of unchanged text must not hide what is wrong with it."""
+    class OnlyFixesFirst(FakeAgents):
+        def edit(self, state, sections, problems):
+            self.calls.append("edit")
+            return [{**s, "markdown": s["markdown"] + " Enjoy."} if s["id"] == "sec1" else s for s in sections]
+
+    agents = OnlyFixesFirst(bad_drafts=99)
+    _, state = run(agents, tmp_path)
+    assert agents.checked[-1] == ["sec1"]
+    assert "contradicted" in [p["kind"] for p in state["open_problems"]] and state["status"] == "draft"
+
+
+def test_long_first_draft_is_shortened_once(tmp_path):
+    class Wordy(FakeAgents):
+        def write_section(self, state, section, previous, current, problems):
+            text = super().write_section(state, section, previous, current, problems)
+            return text if current else "Just an opinion. " * 10 + text
+
+    agents = Wordy()
+    run(agents, tmp_path)
+    assert agents.seen_problems == [[], ["length"], [], ["length"]]

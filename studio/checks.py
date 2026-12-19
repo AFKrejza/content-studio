@@ -52,6 +52,12 @@ def quote_in_source(quote: str, source_text: str) -> bool:
     return len(wanted.split()) >= MIN_QUOTE_WORDS and wanted in normalise(source_text)
 
 
+def preferred_sources(corpus: list[Source], enough: int) -> list[Source]:
+    """Leave out commercial sources if there are enough independent ones."""
+    independent = [s for s in corpus if s["kind"] == "independent"]
+    return independent if len(independent) >= enough else corpus
+
+
 # --- research and outline ---------------------------------------------------
 
 def valid_facts(facts: list[dict], corpus: list[Source]) -> list[dict]:

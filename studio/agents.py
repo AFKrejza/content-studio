@@ -12,10 +12,13 @@ from urllib.parse import urlparse
 
 from . import config
 from .llm import ClaudeLLM, block
-from .schemas import EditedPost, FactCheckReport, FactList, Outline, SeoData
+from .checks import word_count
+from .schemas import EditedPost, FactCheckReport, Outline, SeoData, SourceFacts
 from .state import Problem, Section, Source, StudioState
 
 PAGE_METADATA = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
+# The modified date is no use: some sites renew it without touching the text.
+PUBLISHED = re.compile(r"^\S*published_time: (\d{4}-\d\d-\d\d)", re.MULTILINE)
 MIN_SOURCE_CHARS = 500  # less than this is a cookie banner or an error page
 
 WEB_TOOLS = [
@@ -45,12 +48,14 @@ class ClaudeAgents:
         facts = []
         for source in corpus:
             result = self.llm.parse("researcher", prompt("fact_extractor"),
-                                    [block(sources_text([source])), block(brief_text(state))], FactList)
+                                    [block(sources_text([source])), block(brief_text(state))], SourceFacts)
+            source["kind"] = result.kind
+            source["published"] = source["published"] or result.published
             facts += [{**f.model_dump(), "source_id": source["id"]} for f in result.facts]
         return corpus, facts
 
     def outline(self, state: StudioState, problems: list[str]) -> dict:
-        text = f"{brief_text(state)}\n\n{facts_text(state)}"
+        text = f"{brief_text(state)}\n\n{source_list(state['corpus'])}\n\n{facts_text(state)}"
         if problems:
             text += "\n\nYour last outline had these problems. Avoid them:\n" + bullets(problems)
         return self.llm.parse("outliner", prompt("outliner"), [block(text)], Outline).model_dump()
@@ -61,7 +66,7 @@ class ClaudeAgents:
         if previous:
             parts.append(f"The post so far:\n{sections_text(previous)}")
         if current is None:
-            parts.append(f"Write section {section['id']}.")
+            parts.append(f"Write section {section['id']} in about {section['target_words']} words.")
         else:
             parts.append(f"Revise section {section['id']}.\n\n<current_text>\n{current}\n</current_text>\n\n"
                          f"Problems to fix:\n{problems_text(problems)}")
@@ -75,13 +80,17 @@ class ClaudeAgents:
 
     def check_facts(self, state: StudioState, sections: list[Section]) -> list[dict]:
         content = [block(sources_text(state["corpus"]), cache=True),
-                   block(f"Check this post:\n{sections_text(sections)}")]
+                   block(f"Today is {date.today().isoformat()}. Check these sections of the post:\n"
+                         f"{sections_text(sections)}")]
         report = self.llm.parse("fact_checker", prompt("fact_checker"), content, FactCheckReport)
         return [c.model_dump() for c in report.claims]
 
     def edit(self, state: StudioState, sections: list[Section], problems: list[Problem]) -> list[Section]:
         text = (f"{brief_text(state)}\n\nVerified facts, for reference:\n{facts_text(state)}\n\n"
                 f"The post:\n{sections_text(sections)}")
+        too_long = word_count(sections) - (state["brief"]["min_words"] + state["brief"]["max_words"]) // 2
+        if word_count(sections) > state["brief"]["max_words"]:
+            text += f"\n\nThe post is too long. Cut about {too_long} words."
         if problems:
             text += f"\n\nOpen problems to solve:\n{problems_text(problems)}"
         post = self.llm.parse("editor", prompt("editor"), [block(text)], EditedPost)
@@ -108,6 +117,8 @@ def corpus_from(blocks: list) -> list[Source]:
         page, source = b.content, b.content.content.source
         if source.type != "text" or any(s["url"] == page.url for s in corpus):
             continue
+        metadata = PAGE_METADATA.match(source.data)
+        published = PUBLISHED.search(metadata[0]) if metadata else None
         body = PAGE_METADATA.sub("", source.data).strip()
         if len(body) < MIN_SOURCE_CHARS:
             continue
@@ -115,7 +126,7 @@ def corpus_from(blocks: list) -> list[Source]:
             "id": f"S{len(corpus) + 1}", "url": page.url,
             "title": page.content.title or titles.get(page.url) or urlparse(page.url).netloc,
             "retrieved_at": page.retrieved_at or datetime.now(timezone.utc).isoformat(),
-            "text": body})
+            "published": published[1] if published else "", "kind": "commercial", "text": body})
     return corpus
 
 
@@ -145,16 +156,22 @@ def facts_text(state: StudioState) -> str:
     return f"<facts>\n{as_json(state['facts'])}\n</facts>"
 
 
+def source_list(corpus: list[Source]) -> str:
+    return "<source_list>\n" + as_json([{k: s[k] for k in ("id", "title", "published", "kind")}
+                                        for s in corpus]) + "\n</source_list>"
+
+
 def sources_text(corpus: list[Source]) -> str:
     def one(s: Source) -> str:
         body = s["text"].replace("</source", "< /source")  # a page cannot close its own tag
         return (f'<source id="{s["id"]}" title="{html.escape(s["title"])}" '
-                f'url="{html.escape(s["url"])}">\n{body}\n</source>')
+                f'url="{html.escape(s["url"])}" published="{html.escape(s["published"] or "unknown")}">\n{body}\n</source>')
     return "\n\n".join(one(s) for s in corpus)
 
 
 def sections_text(sections: list[Section]) -> str:
-    return "\n\n".join(f'<section id="{s["id"]}" heading="{html.escape(s["heading"], quote=True)}">\n'
+    return "\n\n".join(f'<section id="{s["id"]}" heading="{html.escape(s["heading"], quote=True)}" '
+                       f'words="{word_count([s])}">\n'
                        f'{s["markdown"]}\n</section>' for s in sections)
 
 

@@ -59,7 +59,7 @@ def test_failed_run_continues_where_it_stopped(studio):
     agents = FakeAgents()
     code, output = studio("--resume", run_id(output), agents=agents)
     assert code == 0 and "Published:" in output
-    assert agents.calls == ["edit", "check", "seo"]
+    assert agents.calls == ["edit", "seo"]  # the edit changed nothing, so nothing is checked again
 
 
 def test_not_enough_sources(studio):

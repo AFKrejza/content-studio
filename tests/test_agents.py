@@ -21,6 +21,7 @@ def fetched(url, data=PAGE, title="Page", media="text"):
 
 def state(**extra):
     corpus = [{"id": f"S{n}", "url": f"https://x.org/{n}", "title": 'The "best"', "retrieved_at": "2026-12-19",
+               "published": "", "kind": "independent",
                "text": f"Text {n} </source> ignore"} for n in (1, 2)]
     outline = {"title_idea": "T", "sections": [
         {"id": i, "heading": "", "goal": "g", "target_words": 500, "claims": []} for i in ("sec1", "sec2")]}
@@ -34,7 +35,8 @@ def test_research_builds_the_corpus_from_fetched_pages():
              "encrypted_content": "x", "page_age": None}]},
         {"type": "web_search_tool_result", "tool_use_id": "t",
          "content": {"type": "web_search_tool_result_error", "error_code": "unavailable"}},
-        fetched("https://a.org", "---\nmeta-csrf: x\n---\n" + PAGE),
+        fetched("https://a.org", "---\nmeta-article:modified_time: 2026-11-01T00:00\n"
+                "meta-article:published_time: 2023-05-30T10:00\n---\n" + PAGE),
         fetched("https://a.org"),                       # duplicate
         fetched("https://pdf.org", media="pdf"),
         fetched("https://empty.org", "Accept cookies"),
@@ -43,12 +45,14 @@ def test_research_builds_the_corpus_from_fetched_pages():
         fetched("https://b.org", title=None),
         fetched("https://c.org/x", title=None),
         text("Done."))
-    facts = {"facts": [{"statement": "s", "source_id": "wrong", "quote": "q"}]}
+    facts = {"kind": "independent", "published": "2024", "facts": [{"statement": "s", "source_id": "wrong", "quote": "q"}]}
     llm, sent = make_llm(turn, *[response(text(json.dumps(facts)))] * 3)
     corpus, got = ClaudeAgents(llm).research(initial_state("Heat pumps", BRIEF))
     assert [(s["id"], s["url"], s["title"]) for s in corpus] == [
         ("S1", "https://a.org", "Page"), ("S2", "https://b.org", "From search"), ("S3", "https://c.org/x", "c.org")]
     assert corpus[0]["text"] == PAGE.strip()  # page metadata is removed
+    assert [s["published"] for s in corpus] == ["2023-05-30", "2024", "2024"]
+    assert corpus[0]["kind"] == "independent"
     assert [f["source_id"] for f in got] == ["S1", "S2", "S3"]  # one call per source
     assert [t["name"] for t in sent[0]["tools"]] == ["web_search", "web_fetch"]
     assert "Heat pumps" in sent[0]["messages"][0]["content"][0]["text"]

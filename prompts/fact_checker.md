@@ -13,6 +13,7 @@ Verdicts:
 - `partially_supported`: part of it is missing from a cited source, or the post is more general, more precise or more certain than the source. "May reduce" does not support "reduces".
 - `unsupported`: the cited sources do not say this, or it has no marker and no source says it.
 - `contradicted`: a source says otherwise.
+- `outdated`: the claim is about something that changes, such as a law, subsidy, tax credit, price or "latest" figure, it is presented as valid today, and its source was published more than a year ago or has no date. Suggest removing it or stating the date it applies to. Use this verdict even if the source supports the claim. Physical facts and results of studies do not become outdated.
 
 If a claim without a marker is backed by a source, use `supported`, leave `source_ids` empty and name that source in the suggestion.
 

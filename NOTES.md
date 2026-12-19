@@ -18,3 +18,14 @@ Raw material for the retrospective in the README.
 - The fact-checker caught that: 12 problems in the first draft, 8 missing citations and 4 unsupported claims.
 - Changes: one extraction call per source, a minimum of 8 verified facts before the expensive steps start, and clearer rules for the writer and fact-checker on definitions and everyday knowledge.
 - Fetched pages start with a metadata header. It is now removed.
+
+**Run 2, heat pumps (2026-12-19).** Finished as a draft: $4.66, 20.5 minutes. 8 sources, 66 verified facts, 6 sections.
+
+- The loop worked: 15 problems in the first draft (13 missing citations, 2 overstated claims), 1 after each revision.
+- Still open at the end: 1,398 words instead of 900-1200, and one overstated claim.
+- **An outdated claim passed.** A 2023 energy.gov page still advertises a US tax credit that, to our knowledge, has ended. Checking against sources cannot show that a source is out of date. Sources now carry their publication date, and the fact-checker has an `outdated` verdict. Modified dates are no use: energy.gov renews them on old articles.
+- **Weak sources.** An anonymous guide site was cited most. The researcher now labels sources as independent or commercial, and commercial ones are dropped when 4 independent ones remain.
+- **Length.** The writer was 50% over its targets from the start. The outline now has fewer claims, and an overlong section is shortened at once.
+- **Cost.** The fact-checker caused $3.27: it read the whole post five times and wrote up to 31,300 tokens, close to the limit of 32,000. Now only changed sections are checked again, at medium instead of high effort.
+
+**Planted errors.** Three false claims were put into the post of run 2, next to the outdated tax credit. At medium effort the fact-checker found all four, without false alarms, for $0.67. It missed a subtle overstatement that high effort had found ("even then the units beat electric resistance heat").

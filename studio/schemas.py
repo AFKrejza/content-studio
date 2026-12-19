@@ -13,7 +13,10 @@ class Fact(BaseModel):
     quote: str = Field(description="Passage copied word for word from that source, without gaps")
 
 
-class FactList(BaseModel):
+class SourceFacts(BaseModel):
+    """What the researcher notes about one source."""
+    kind: Literal["independent", "commercial"]
+    published: str = Field(description="Publication date as YYYY-MM-DD, YYYY-MM or YYYY; empty if unknown")
     facts: list[Fact]
 
 
@@ -44,7 +47,7 @@ class ClaimCheck(BaseModel):
     sentence: str = Field(description="The sentence copied from the draft, including its markers")
     claim: str
     source_ids: list[str] = Field(description="Sources the draft cites for this claim")
-    verdict: Literal["supported", "partially_supported", "unsupported", "contradicted"]
+    verdict: Literal["supported", "partially_supported", "unsupported", "contradicted", "outdated"]
     evidence: list[Evidence]
     suggestion: str = Field(description="How to fix the claim; empty if it is supported")
 

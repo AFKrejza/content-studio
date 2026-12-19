@@ -19,6 +19,8 @@ class Source(TypedDict):
     url: str
     title: str
     retrieved_at: str
+    published: str  # YYYY[-MM[-DD]], empty if unknown
+    kind: str       # independent or commercial
     text: str
 
 
@@ -30,7 +32,7 @@ class Section(TypedDict):
 
 class Problem(TypedDict):
     """One thing to fix. `section_id` is None when it concerns the whole post."""
-    stage: Literal["fact_checker", "final_check", "human_gate"]
+    stage: Literal["writer", "fact_checker", "final_check", "human_gate"]
     round: int
     section_id: str | None
     kind: str
@@ -56,6 +58,8 @@ class StudioState(TypedDict, total=False):
     # review
     open_problems: list[Problem]
     review_notes: Annotated[list[Problem], operator.add]  # full history
+    checked: list[Section]  # the texts that `claims` refers to
+    claims: list[dict]      # latest verdict on every claim
     decision: dict
     # bookkeeping
     revision: int

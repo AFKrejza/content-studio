@@ -35,7 +35,7 @@ All agents use Claude through the Anthropic API.
 | Researcher | `claude-sonnet-5-5` | medium | Reads the most text; the work is mostly searching and selecting |
 | Outliner | `claude-opus-5-5` | medium | One short call that shapes everything after it |
 | Writer | `claude-sonnet-5-5` | medium | One call per section. A different model from its checker, so they are less likely to share blind spots |
-| Fact-checker | `claude-opus-5-5` | high | The hardest judgement in the pipeline |
+| Fact-checker | `claude-opus-5-5` | medium | The hardest judgement in the pipeline. High effort cost far more and found only slightly more |
 | Editor | `claude-opus-5-5` | medium | Decides the quality of the final prose |
 | SEO | `claude-haiku-5-5` | low | Small, well-defined task |
 
@@ -66,6 +66,8 @@ The fact-checker is a model too, so code checks its work ([studio/checks.py](stu
 - Every citation must point to a source the researcher fetched.
 
 Code also enforces the length of the post and the SEO limits, and drops researched facts with an inexact quote. Anything that fails goes back to the responsible agent.
+
+Sources carry their publication date, so claims about prices, laws or subsidies from old pages are flagged as outdated. Commercial sources are dropped when at least four independent ones were found. After a revision, only the changed sections are checked again.
 
 Search results are not used as evidence, because the API returns their content encrypted. Only pages the researcher fetched count.
 

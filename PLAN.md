@@ -61,7 +61,7 @@ Prompts live in `prompts/<agent>.md`. Models and effort live in `config.py` and 
 | Researcher | `claude-sonnet-5-5` | medium | Reads the most tokens; mostly search and selection |
 | Outliner | `claude-opus-5-5` | medium | Short call that decides the quality of everything after it |
 | Writer | `claude-sonnet-5-5` | medium | One call per section. Different model from its checker, so they are less likely to share blind spots |
-| Fact-checker | `claude-opus-5-5` | high | Hardest judgement in the pipeline |
+| Fact-checker | `claude-opus-5-5` | medium (lowered after run 2) | Hardest judgement in the pipeline |
 | Editor | `claude-opus-5-5` | medium | Final prose quality |
 | SEO | `claude-haiku-5-5` | low | Small, well-defined task |
 
@@ -76,7 +76,7 @@ Prompts live in `prompts/<agent>.md`. Models and effort live in `config.py` and 
 
 **Fact-checker**
 - Receives the corpus (prompt-cached, as it is reused every round) and the draft.
-- Returns each factual claim with its section, cited ids, a verbatim supporting quote, a suggested fix, and a verdict: `supported`, `partially_supported`, `unsupported` or `contradicted`.
+- Returns each factual claim with its section, cited ids, a verbatim supporting quote, a suggested fix, and a verdict: `supported`, `partially_supported`, `unsupported`, `contradicted` or `outdated`.
 - Code then verifies the model: the quote must appear in the cited source after whitespace and quote-mark normalisation, every marker must point to a real source, and every sentence with a marker must be covered by a claim. A failed check counts as a problem.
 
 **Editor**: improves style and flow and enforces audience and length. Code counts the words and checks that no new source ids appear.

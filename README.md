@@ -146,6 +146,14 @@ The researcher kept 6 sources and 51 verified facts. The human asked for one rev
 | Final check, second pass | 1 | The date is back, but the editor added a definition without a source |
 | **Human** | – | **Approve** |
 
+Start of the trace, with the fact-checker sending the draft back to the writer twice:
+
+![LangSmith waterfall from the researcher to the third fact-check](examples/trace-1.png)
+
+End of the trace, from the requested revision to publishing. The human's comment is on the right, under `decision`:
+
+![LangSmith waterfall from the human revision to the publish step](examples/trace-2.png)
+
 **Approved with one known problem.** The post explains the efficiency measure COP as "how many units of heat you get for each unit of electricity". The explanation is correct, but none of the sources contains it, so it was still flagged when the human approved the post.
 
 ## Retrospective
@@ -191,5 +199,5 @@ studio/    __main__.py (command line) · graph.py (nodes, loops, approval) · ag
 prompts/   one file per agent, plus the researcher's fact extraction
 tests/     the real graph with fake agents, the real agents with a mock API
 scripts/   smoke.py
-examples/  an approved post and the outline of its trace
+examples/  an approved post, with the outline and screenshots of its trace
 ```

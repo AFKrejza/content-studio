@@ -44,6 +44,7 @@ class StudioState(TypedDict, total=False):
     topic: str
     brief: Brief
     auto: bool
+    seed_error: bool  # demo: put a false claim into the first draft
     # produced by the agents
     corpus: list[Source]
     facts: list[dict]
@@ -65,6 +66,8 @@ class StudioState(TypedDict, total=False):
     output_path: str
 
 
-def initial_state(topic: str, brief: Brief, auto: bool = False) -> StudioState:
-    return {"topic": topic, "brief": brief, "auto": auto, "open_problems": [], "review_notes": [],
-            "revision": 0, "edit_round": 0, "human_revisions": 0, "usage": [], "status": "running"}
+def initial_state(topic: str, brief: Brief, auto: bool = False,
+                  seed_error: bool = False) -> StudioState:
+    return {"topic": topic, "brief": brief, "auto": auto, "seed_error": seed_error,
+            "open_problems": [], "review_notes": [], "revision": 0, "edit_round": 0,
+            "human_revisions": 0, "usage": [], "status": "running"}

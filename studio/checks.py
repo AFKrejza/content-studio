@@ -103,7 +103,7 @@ def fact_problems(sections: list[Section], claims: list[dict], corpus: list[Sour
             continue
         if not c["source_ids"]:
             add(where, "missing_citation", c["claim"], f"Sentence: {c['sentence']}",
-                "Cite a source or remove the claim.")
+                c["suggestion"] or "Cite a source or remove the claim.")
         proven = {e["source_id"] for e in c["evidence"]
                   if quote_in_source(e["quote"], texts.get(e["source_id"], ""))}
         for sid in c["source_ids"]:

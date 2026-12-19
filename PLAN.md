@@ -10,7 +10,7 @@ A LangGraph pipeline that turns one topic prompt into a cited Markdown blog post
 | Model calls | `anthropic` SDK inside plain node functions | Reuses the wrapper from `../third/agent/llm.py`. No need for `langchain-anthropic`. |
 | Sources | Claude's `web_search` + `web_fetch` server tools | No extra search API key. Fetch returns readable page text. |
 | Tracing | LangSmith | LangGraph nodes are traced through environment variables; `wrap_anthropic` adds prompts and token usage. Runs can be shared by link. |
-| Structured results | Pydantic schemas via `client.beta.messages.parse` | Every agent except the writer and editor returns validated data. |
+| Structured results | Pydantic schemas via `client.beta.messages.parse` | Every agent except the writer returns validated data. |
 | Persistence | `SqliteSaver` checkpointer | A run can wait for approval and resume after a restart. |
 
 ## 2. Graph
@@ -66,13 +66,13 @@ Prompts live in `prompts/<agent>.md`. Models and effort live in `config.py` and 
 | SEO | `claude-haiku-5-5` | low | Small, well-defined task |
 
 **Researcher**
-1. Call Claude with `web_search` (max 5 uses) and `web_fetch` (max 8 uses, `max_content_tokens` 8000), both with `allowed_callers: ["direct"]`. Continue on `pause_turn`.
+1. Call Claude with `web_search` (max 5 uses) and `web_fetch` (max 10 uses, `max_content_tokens` 8000), both with `allowed_callers: ["direct"]`. Continue on `pause_turn`.
 2. Code builds `corpus` from the `web_fetch_tool_result` blocks. Search results cannot be used as evidence because their content is encrypted. PDFs (returned as base64) and failed fetches are skipped.
 3. A second, structured call extracts `facts`. Code drops any fact whose quote is not in the source text.
 
 **Outliner**: receives the brief and `facts`. Code checks that every source id exists and that the target words add up to the brief.
 
-**Writer**: writes one section per call, with the outline, the previous sections and the sources that section needs. Every factual sentence ends in a marker such as `[S2]`. In a revision it rewrites only the flagged sections and receives the review notes.
+**Writer**: writes one section per call, with the outline, the previous sections and all sources (prompt-cached). Every factual sentence ends in a marker such as `[S2]`. In a revision it rewrites only the flagged sections and receives the review notes.
 
 **Fact-checker**
 - Receives the corpus (prompt-cached, as it is reused every round) and the draft.
@@ -106,8 +106,7 @@ python -m studio "topic" --seed-error  # demo: inserts a false claim in the firs
 ## 6. Layout
 
 ```
-studio/    __main__.py  config.py  state.py  schemas.py  llm.py  graph.py  checks.py  publish.py
-           agents/  researcher.py  outliner.py  writer.py  fact_checker.py  editor.py  seo.py
+studio/    __main__.py  config.py  state.py  schemas.py  llm.py  graph.py  agents.py  checks.py  publish.py
 prompts/   one .md per agent
 tests/     test_checks.py  test_graph.py  test_llm.py  test_publish.py
 examples/  example post, trace link, screenshots

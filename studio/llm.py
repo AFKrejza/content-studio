@@ -77,6 +77,7 @@ class ClaudeLLM:
         cfg = config.agent_model(agent)
         kwargs: dict[str, Any] = dict(
             model=cfg.model, max_tokens=config.MAX_TOKENS, system=system, messages=messages,
+            timeout=config.REQUEST_TIMEOUT,
             thinking={"type": "adaptive", "display": "summarized"},
             output_config={"effort": cfg.effort}, **extra)
         if "haiku" not in cfg.model:  # Haiku has no server-side refusal fallback

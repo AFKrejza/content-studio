@@ -53,6 +53,16 @@ class FactCheckReport(BaseModel):
     claims: list[ClaimCheck]
 
 
+class EditedSection(BaseModel):
+    id: str
+    heading: str
+    markdown: str
+
+
+class EditedPost(BaseModel):
+    sections: list[EditedSection]
+
+
 class SeoData(BaseModel):
     title: str
     meta_description: str

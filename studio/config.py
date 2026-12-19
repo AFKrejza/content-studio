@@ -20,7 +20,8 @@ MAX_REVISIONS = 2        # automatic writer revisions per cycle
 MAX_EDITS = 2            # editor passes per cycle: the edit and one retry
 MAX_HUMAN_REVISIONS = 2  # times a human can send the post back
 
-MAX_TOKENS = 16000
+MAX_TOKENS = 32000
+REQUEST_TIMEOUT = 1200  # seconds; set explicitly, as the SDK otherwise demands streaming above ~21k tokens
 
 
 @dataclass(frozen=True)

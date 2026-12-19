@@ -92,20 +92,22 @@ def build_graph(agents: Agents, checkpointer=None, output_dir: Path = config.OUT
         return agents.write_section(state, section, previous, text, [problem])
 
     def check(state: StudioState, sections: list[Section]) -> dict:
-        """Check the sections that changed since the last check; keep the other verdicts."""
+        """Check the sections that changed since the last check; keep the other verdicts.
+        Missing citations are added where the fact-checker proved the source."""
         known = state.get("checked", [])
         changed = [s for s in sections if s not in known]
         same = {s["id"] for s in sections if s in known}
         claims = [c for c in state.get("claims", []) if c["section_id"] in same]
         if changed:
             claims += [c for c in agents.check_facts(state, changed) if c["section_id"] not in same]
+        sections, claims = checks.add_citations(sections, claims, state["corpus"])
         return {"checked": sections, "claims": claims}
 
     def fact_checker(state: StudioState) -> dict:
         result = check(state, state["draft"])
-        problems = checks.fact_problems(state["draft"], result["claims"], state["corpus"],
+        problems = checks.fact_problems(result["checked"], result["claims"], state["corpus"],
                                         "fact_checker", state["revision"])
-        return {**result, "open_problems": problems, "review_notes": problems}
+        return {**result, "draft": result["checked"], "open_problems": problems, "review_notes": problems}
 
     def editor(state: StudioState) -> dict:
         base = state["edited"] if state["edit_round"] else state["draft"]
@@ -117,11 +119,12 @@ def build_graph(agents: Agents, checkpointer=None, output_dir: Path = config.OUT
 
     def final_check(state: StudioState) -> dict:
         result = check(state, state["edited"])
-        problems = checks.fact_problems(state["edited"], result["claims"], state["corpus"],
+        edited = result["checked"]
+        problems = checks.fact_problems(edited, result["claims"], state["corpus"],
                                         "final_check", state["edit_round"])
-        problems += checks.edit_problems(state["draft"], state["edited"], state["brief"],
+        problems += checks.edit_problems(state["draft"], state["edited"], state["brief"],  # before our own citations
                                          state["edit_round"])
-        return {**result, "open_problems": problems, "review_notes": problems}
+        return {**result, "edited": edited, "open_problems": problems, "review_notes": problems}
 
     def seo(state: StudioState) -> dict:
         data = agents.seo(state, [])

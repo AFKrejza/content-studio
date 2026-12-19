@@ -64,6 +64,7 @@ The fact-checker is a model too, so code checks its work ([studio/checks.py](stu
 - For every supported claim it must quote each cited source, and the quote must really appear in that source.
 - Every sentence with a citation must have been checked.
 - Every citation must point to a source the researcher fetched.
+- If a claim only lacks its citation and the fact-checker proved it with a real quote, code adds the marker, without another round.
 
 Code also enforces the length of the post and the SEO limits, and drops researched facts with an inexact quote. Anything that fails goes back to the responsible agent.
 

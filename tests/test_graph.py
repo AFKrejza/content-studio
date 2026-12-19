@@ -214,3 +214,18 @@ def test_long_first_draft_is_shortened_once(tmp_path):
     agents = Wordy()
     run(agents, tmp_path)
     assert agents.seen_problems == [[], ["length"], [], ["length"]]
+
+
+def test_proven_claims_are_cited_without_asking_the_writer(tmp_path):
+    class Uncited(FakeAgents):
+        def write_section(self, *args):
+            return super().write_section(*args).replace(" [S1]", "")
+
+        def check_facts(self, state, sections):
+            return [{**c, "source_ids": ["S1"] if "[S1]" in c["sentence"] else []}
+                    for c in super().check_facts(state, sections)]
+
+    agents = Uncited()
+    _, state = run(agents, tmp_path)
+    assert (state["status"], state["revision"], state["review_notes"]) == ("published", 0, [])
+    assert [s["markdown"] for s in state["draft"]] == [TRUE, TRUE]

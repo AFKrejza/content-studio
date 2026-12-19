@@ -128,3 +128,18 @@ def test_commercial_sources_are_dropped_only_if_enough_others_remain():
               {"id": "S3", "kind": "independent"}]
     assert [s["id"] for s in checks.preferred_sources(corpus, 2)] == ["S2", "S3"]
     assert checks.preferred_sources(corpus, 3) == corpus
+
+
+def test_missing_citation_is_added_only_with_proof():
+    proven = {**claim("It falls in the cold.", ()), "evidence": [
+        {"source_id": "S2", "quote": "an invented passage here"},
+        {"source_id": "S1", "quote": "Efficiency falls as it gets colder"}]}
+    invented = {**claim("It is loud.", ()), "evidence": [{"source_id": "S1", "quote": "they are very loud"}]}
+    sections, claims = checks.add_citations([sec("It falls in the cold. It is loud.")], [proven, invented], CORPUS)
+    assert sections[0]["markdown"] == "It falls in the cold [S1]. It is loud."
+    assert [p["claim"] for p in checks.fact_problems(sections, claims, CORPUS, "fact_checker", 0)] == ["It is loud."]
+    wrong = {**proven, "verdict": "contradicted"}
+    assert checks.add_citations([sec("It falls in the cold.")], [wrong], CORPUS)[0] == [sec("It falls in the cold.")]
+    sections, claims = checks.add_citations([sec("It falls in the cold.")], [proven, proven], CORPUS)
+    assert sections == [sec("It falls in the cold [S1].")]  # two claims in one sentence, one marker
+    assert checks.fact_problems(sections, claims, CORPUS, "fact_checker", 0) == []

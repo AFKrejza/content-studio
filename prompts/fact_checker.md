@@ -15,13 +15,13 @@ Verdicts:
 - `contradicted`: a source says otherwise.
 - `outdated`: the claim is about something that changes, such as a law, subsidy, tax credit, price or "latest" figure, it is presented as valid today, and its source was published more than a year ago or has no date. Suggest removing it or stating the date it applies to. Use this verdict even if the source supports the claim. Physical facts and results of studies do not become outdated.
 
-If a claim without a marker is backed by a source, use `supported`, leave `source_ids` empty and name that source in the suggestion.
+If a claim without a marker is backed by a source, use `supported`, leave `source_ids` empty and quote that source in `evidence`.
 
 Fields:
 
 - `section_id`: the id of the section.
 - `sentence`: the complete sentence, copied exactly from the post with its markers.
-- `evidence`: for a supported claim, one quote from each cited source. A quote is one continuous passage copied character by character, usually 8 to 40 words, without "..." and without corrections. Quotes are compared with the source automatically, and an inexact one makes the claim fail.
+- `evidence`: for a supported claim, one quote from each cited source, or from the source that backs it if none is cited. A quote is one continuous passage copied character by character, usually 8 to 40 words, without "..." and without corrections. Quotes are compared with the source automatically, and an inexact one makes the claim fail.
 - `suggestion`: for every other verdict, what the sentence should say according to the sources, or that it should be removed. Empty for supported claims.
 
 Judge the facts, not the style. Do not be lenient because a claim sounds plausible, and do not invent problems: a faithful paraphrase is supported.

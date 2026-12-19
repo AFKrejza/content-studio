@@ -132,6 +132,30 @@ def fact_problems(sections: list[Section], claims: list[dict], corpus: list[Sour
     return problems
 
 
+def add_citations(sections: list[Section], claims: list[dict],
+                  corpus: list[Source]) -> tuple[list[Section], list[dict]]:
+    """Cite the source of a supported claim that has no citation yet, if the fact-checker
+    proved it with a real quote. Saves a round trip to the writer for a missing marker."""
+    texts = {s["id"]: s["text"] for s in corpus}
+    markdown = {s["id"]: s["markdown"] for s in sections}
+    added: dict[tuple[str, str], tuple[str, str]] = {}  # (section, sentence) -> (source, new sentence)
+    result = []
+    for c in claims:
+        sentence, text = c["sentence"].strip(), markdown.get(c["section_id"], "")
+        proof = [e["source_id"] for e in c["evidence"]
+                 if quote_in_source(e["quote"], texts.get(e["source_id"], ""))]
+        if (c["verdict"] == "supported" and not c["source_ids"] and proof and not cited_ids(sentence)
+                and sentence[-1:] in (".", "!", "?") and text.count(sentence) == 1):
+            cited = f"{sentence[:-1]} [{proof[0]}]{sentence[-1]}"
+            markdown[c["section_id"]] = text.replace(sentence, cited)
+            added[c["section_id"], sentence] = (proof[0], cited)
+        source, cited = added.get((c["section_id"], sentence), ("", ""))
+        if c["verdict"] == "supported" and not c["source_ids"] and source in proof:
+            c = {**c, "sentence": cited, "source_ids": [source]}
+        result.append(c)
+    return [{**s, "markdown": markdown[s["id"]]} for s in sections], result
+
+
 # --- edited post ------------------------------------------------------------
 
 def edit_problems(draft: list[Section], edited: list[Section], brief: Brief,

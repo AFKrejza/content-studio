@@ -29,3 +29,10 @@ Raw material for the retrospective in the README.
 - **Cost.** The fact-checker caused $3.27: it read the whole post five times and wrote up to 31,300 tokens, close to the limit of 32,000. Now only changed sections are checked again, at medium instead of high effort.
 
 **Planted errors.** Three false claims were put into the post of run 2, next to the outdated tax credit. At medium effort the fact-checker found all four, without false alarms, for $0.67. It missed a subtle overstatement that high effort had found ("even then the units beat electric resistance heat").
+
+**Run 3, heat pumps (2026-12-19).** Finished as a draft: $2.52, 9.5 minutes, 1,169 words. 7 independent sources, 42 verified facts. Trace 01a28fe1-5736-7788-a84a-0f3faf4e8fa5.
+
+- The changes after run 2 worked: the length fits, no commercial sources, no tax credit, and about half the cost and time.
+- The loop ran twice: 8 problems, then 4, then 1. Real catches: "commercially available models" when the source compared only two units, and a 2023 savings figure presented as current.
+- The only open problem was a missing citation on the opening sentence. The fact-checker found such sentences in every round, also in text it had passed before, and it already knew the source. Code now adds these markers itself when the quote is verified.
+- The stricter source rule has a price: the post relies on few studies and reads drier than run 2.
